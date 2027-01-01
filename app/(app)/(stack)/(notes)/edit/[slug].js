@@ -14,6 +14,7 @@ export default function EditNote() {
     const { getNote, updateNote } = useNotes()
 
     const isFirstRender = useRef(true)
+    const pendingSave = useRef(null)
     const [savedNote] = useState(() => getNote(slug))
 
     const [title, setTitle] = useState(savedNote.title ?? '')
@@ -61,7 +62,10 @@ export default function EditNote() {
             return
         }
 
-        const timer = setTimeout(() => {
+        const save = () => {
+            if (!pendingSave.current) return
+            pendingSave.current = null
+
             const newData = {
                 id: slug,
                 title: title.trim(),
@@ -78,7 +82,10 @@ export default function EditNote() {
                 ...newData,
                 updatedAt: getDate()
             })
-        }, 500)
+        }
+
+        pendingSave.current = save
+        const timer = setTimeout(save, 500)
 
         return () => clearTimeout(timer)
     }, [
@@ -90,6 +97,9 @@ export default function EditNote() {
         password,
         biometrics
     ])
+
+    // Save the last edit when leaving before the timer ends
+    useEffect(() => () => pendingSave.current?.(), [])
 
     return (
         <>
