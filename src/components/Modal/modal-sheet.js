@@ -15,7 +15,7 @@ export const ModalSheet = forwardRef(({ title, children, onClose, contentContain
             disappearsOnIndex={-1}
             style={{ backgroundColor: colors.backdrop }}
         />
-    ), [])
+    ), [colors.backdrop])
 
     return (
         <BottomSheetModal

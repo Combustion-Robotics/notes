@@ -1,8 +1,9 @@
+import { memo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { useTheme } from 'react-native-paper'
 import { ListContainer } from './list-container'
 
-export function BulletedItem({ item, onDrag, onChange, onDelete, isActive }) {
+export const BulletedItem = memo(({ item, onDrag, onChange, onDelete, isActive }) => {
     const { colors } = useTheme()
     const { onBackground } = colors
 
@@ -22,7 +23,7 @@ export function BulletedItem({ item, onDrag, onChange, onDelete, isActive }) {
             />
         </ListContainer>
     )
-}
+})
 
 const styles = StyleSheet.create({
     bullet: {

@@ -54,6 +54,9 @@ export default {
       }
     ]
   ],
+  experiments: {
+    reactCompiler: true
+  },
   extra: {
     router: {
       origin: false

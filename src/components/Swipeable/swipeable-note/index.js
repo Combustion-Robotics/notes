@@ -1,9 +1,11 @@
+import { memo } from 'react'
 import { router } from 'expo-router'
-import { Image, Pressable, StyleSheet, View } from 'react-native'
+import { Image } from 'expo-image'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useTheme } from 'react-native-paper'
 import { SwipeableCard } from '../swipeable-card'
 import { Typography } from '../../typography'
-import { MarkdownInput } from '../../markdown'
+import { MarkdownPreview } from '../../markdown'
 import { ListItemPreview } from '../preview/list-item-preview'
 import { PinAction } from '../actions/pin-action'
 import { Skeleton } from './Skeleton'
@@ -12,7 +14,7 @@ import { getDimensions, getPreviewNote } from '@/utils'
 import { Lock } from '@/icons'
 import { ROUTES } from '@/constants'
 
-export function SwipeableNote({ data, onUnlock, isOpen, onOpen, onDelete, onPin }) {
+export const SwipeableNote = memo(({ data, onUnlock, isOpen, onOpen, onDelete, onPin }) => {
     const { colors } = useTheme()
     const { hasBiometrics } = useLocalAuthentication()
 
@@ -37,7 +39,7 @@ export function SwipeableNote({ data, onUnlock, isOpen, onOpen, onDelete, onPin 
     return (
         <SwipeableCard
             isOpen={isOpen}
-            onOpen={onOpen}
+            onOpen={() => onOpen(id)}
             onDelete={() => onDelete(data, isLocked)}
             renderLeftActions={() => <PinAction onPress={() => onPin(id)} />}
         >
@@ -72,7 +74,7 @@ export function SwipeableNote({ data, onUnlock, isOpen, onOpen, onDelete, onPin 
                         </View>
                     )}
 
-                    {!isLocked && note && <MarkdownInput readOnly value={value} />}
+                    {!isLocked && note && <MarkdownPreview value={value} />}
 
                     {!isLocked && hasList && (
                         <View style={{ width: '100%' }}>
@@ -96,7 +98,7 @@ export function SwipeableNote({ data, onUnlock, isOpen, onOpen, onDelete, onPin 
                         {images.slice(0, 3).map((image, index) => (
                             <Image
                                 key={index}
-                                source={{ uri: image }}
+                                source={image}
                                 style={[styles.image, {
                                     width: width + '%',
                                     height: width + '%'
@@ -108,7 +110,7 @@ export function SwipeableNote({ data, onUnlock, isOpen, onOpen, onDelete, onPin 
             </Pressable>
         </SwipeableCard>
     )
-}
+})
 
 const styles = StyleSheet.create({
     container: {

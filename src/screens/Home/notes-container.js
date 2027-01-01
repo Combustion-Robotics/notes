@@ -1,13 +1,15 @@
-import { useCallback } from 'react'
-import { StyleSheet } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { DotSeparator, Scroll, Section, SwipeableNote, Typography } from '@/components'
+import { AnimatedList, DotSeparator, SwipeableNote, Typography } from '@/components'
 import { useNotes, useUtils } from '@/hooks'
 import { getSortedNotes } from '@/utils'
 
+const PINNED_TITLE = { id: 'pinned-title' }
+const DOT = { id: 'dot' }
+
 export function NotesContainer({ selected, setSelected, filter, onUnlock, onDelete, pinned, onPin }) {
     const { t } = useTranslation()
-    const { notes, loading } = useNotes()
+    const { notes } = useNotes()
     const { sort } = useUtils()
 
     const filteredNotes = notes.filter((note) => {
@@ -17,71 +19,76 @@ export function NotesContainer({ selected, setSelected, filter, onUnlock, onDele
 
     const pinnedNotes = filteredNotes.filter((note) => pinned.has(note.id))
 
-    const remainingNotes = filteredNotes.filter((note) => !pinned.has(note.id))
+    const remainingNotes = filteredNotes
+        .filter((note) => !pinned.has(note.id))
+        .sort((a, b) => getSortedNotes(a, b, sort))
 
-    const renderNotes = useCallback((elements) => {
-        return elements.map((note) => (
+    const items = [
+        ...(pinnedNotes.length > 0 ? [PINNED_TITLE, ...pinnedNotes] : []),
+        ...(pinnedNotes.length > 0 && remainingNotes.length > 0 ? [DOT] : []),
+        ...remainingNotes
+    ]
+
+    const renderItem = ({ item }) => {
+        if (item === PINNED_TITLE) {
+            return (
+                <View style={styles.title}>
+                    <Typography
+                        bold
+                        uppercase
+                        opacity={0.6}
+                        variant='caption'
+                    >
+                        {t('pinned')}
+                    </Typography>
+                </View>
+            )
+        }
+
+        if (item === DOT) {
+            return (
+                <View style={styles.dot}>
+                    <DotSeparator />
+                </View>
+            )
+        }
+
+        return (
             <SwipeableNote
-                key={note.id}
-                data={note}
+                data={item}
                 onUnlock={onUnlock}
-                isOpen={selected === note.id}
-                onOpen={() => setSelected(note.id)}
+                isOpen={selected === item.id}
+                onOpen={setSelected}
                 onDelete={onDelete}
                 onPin={onPin}
             />
-        ))
-    }, [selected, onUnlock, onDelete, onPin])
+        )
+    }
 
     return (
-        <Scroll contentContainerStyle={styles.container}>
-            {loading && (
-                <Typography
-                    opacity={0.5}
-                    variant='caption'
-                >
-                    {t('message.loading')}
-                </Typography>
-            )}
-
-            <Section
-                title={t('pinned')}
-                visible={pinnedNotes.length > 0}
-                contentStyle={{ gap: 8 }}
-            >
-                {renderNotes(pinnedNotes)}
-            </Section>
-
-            {pinnedNotes.length > 0 && remainingNotes.length > 0 &&
-                <DotSeparator />
-            }
-
-            <Section
-                visible={filteredNotes.length > 0}
-                contentStyle={{ gap: 8 }}
-            >
-                {renderNotes(remainingNotes.sort(
-                    (a, b) => getSortedNotes(a, b, sort)
-                ))}
-            </Section>
-
-            {filteredNotes.length === 0 && !loading && (
-                <Typography
-                    opacity={0.5}
-                    variant='caption'
-                >
-                    {t('message.notes.empty')}
-                </Typography>
-            )}
-        </Scroll>
+        <AnimatedList
+            gap={8}
+            paddingTop={24}
+            data={items}
+            renderItem={renderItem}
+            keyExtractor={({ id }) => id}
+            emptyLabel={t('message.notes.empty')}
+            style={styles.list}
+        />
     )
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flexGrow: 1,
-        gap: 24,
-        paddingVertical: 24,
-        alignItems: 'center'
+    list: {
+        flex: 1,
+        width: '100%'
+    },
+    title: {
+        paddingBottom: 8,
+        paddingHorizontal: 16
+    },
+    dot: {
+        alignItems: 'center',
+        paddingVertical: 16
     }
 })

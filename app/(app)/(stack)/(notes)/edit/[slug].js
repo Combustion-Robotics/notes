@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useEffect, useRef, useState } from 'react'
+import { useLocalSearchParams } from 'expo-router'
 import { Wrapper } from '@/components/layout'
 import { GalleryView } from '@/screens/gallery'
 import { MarkdownControls } from '@/screens/notes'
@@ -7,25 +7,26 @@ import { AddPassword, Categories, UpdatePassword } from '@/screens/modals'
 import { BottomBar, Header, ListEditor, NoteEditor } from '@/screens/editor'
 import { useBottomSheet, useNotes } from '@/hooks'
 import { getDate } from '@/utils'
-import { DEFAULT_LIST } from '@/constants'
+import { DEFAULT_LIST, DEFAULT_NOTE_CATEGORIES } from '@/constants'
 
 export default function EditNote() {
     const { slug } = useLocalSearchParams()
     const { getNote, updateNote } = useNotes()
 
-    const [firstRender, setFirstRender] = useState(true)
+    const isFirstRender = useRef(true)
+    const [savedNote] = useState(() => getNote(slug))
 
-    const [title, setTitle] = useState('')
-    const [note, setNote] = useState('')
-    const [categories, setCategories] = useState([])
-    const [images, setImages] = useState([])
-    const [list, setList] = useState(DEFAULT_LIST)
+    const [title, setTitle] = useState(savedNote.title ?? '')
+    const [note, setNote] = useState(savedNote.note ?? '')
+    const [categories, setCategories] = useState(savedNote.categories ?? DEFAULT_NOTE_CATEGORIES)
+    const [images, setImages] = useState(savedNote.images ?? [])
+    const [list, setList] = useState(savedNote.list ?? DEFAULT_LIST)
 
-    const [createdAt, setCreatedAt] = useState('')
-    const [updatedAt, setUpdatedAt] = useState('')
+    const [createdAt] = useState(() => savedNote.createdAt ?? Date.now())
+    const updatedAt = savedNote.updatedAt ?? ''
 
-    const [password, setPassword] = useState('')
-    const [biometrics, setBiometrics] = useState(false)
+    const [password, setPassword] = useState(savedNote.password ?? '')
+    const [biometrics, setBiometrics] = useState(savedNote.biometrics ?? false)
 
     const [action, setAction] = useState('')
     const [isEditing, setIsEditing] = useState(true)
@@ -54,37 +55,11 @@ export default function EditNote() {
     } = useBottomSheet()
 
     useEffect(() => {
-        const {
-            title = '',
-            note: content = '',
-            categories = ['all'],
-            images = [],
-            list = DEFAULT_LIST,
-            createdAt = Date.now(),
-            updatedAt = '',
-            biometrics = false,
-            password = ''
-        } = getNote(slug)
-
-        setTitle(title)
-        setNote(content)
-        setCategories(categories)
-        setImages(images)
-        setList(list)
-        setCreatedAt(createdAt)
-        setUpdatedAt(updatedAt)
-        setBiometrics(biometrics)
-        setPassword(password)
-    }, [slug])
-
-    useFocusEffect(
-        useCallback(() => {
-            setFirstRender(false)
-        }, [])
-    )
-
-    useEffect(() => {
-        if (firstRender) return
+        // Opening a note is not a change
+        if (isFirstRender.current) {
+            isFirstRender.current = false
+            return
+        }
 
         const timer = setTimeout(() => {
             const newData = {

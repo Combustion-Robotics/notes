@@ -24,7 +24,7 @@ export function List({ list, setList }) {
                         isActive,
                         onDrag: drag,
                         onChange: onListChange,
-                        onDelete: () => onDeleteItem(item.id),
+                        onDelete: onDeleteItem,
                         index: getIndex() + 1
                     }
 

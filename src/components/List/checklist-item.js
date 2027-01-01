@@ -1,7 +1,8 @@
+import { memo } from 'react'
 import { Checkbox, useTheme } from 'react-native-paper'
 import { ListContainer } from './list-container'
 
-export function CheckListItem({ item, onDrag, onChange, onDelete, isActive }) {
+export const CheckListItem = memo(({ item, onDrag, onChange, onDelete, isActive }) => {
     const { value, status } = item
     const { colors } = useTheme()
     const { onBackground } = colors
@@ -27,4 +28,4 @@ export function CheckListItem({ item, onDrag, onChange, onDelete, isActive }) {
             />
         </ListContainer>
     )
-}
+})

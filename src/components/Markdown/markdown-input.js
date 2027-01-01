@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { StyleSheet } from 'react-native'
 import { MarkdownTextInput, parseExpensiMark } from '@expensify/react-native-live-markdown'
 import { useTheme } from 'react-native-paper'
@@ -18,7 +17,7 @@ export function MarkdownInput({ isEditing = false, size = 13, ...props }) {
         }
     })
 
-    const markdownStyle = useMemo(() => ({
+    const markdownStyle = {
         h1: {
             fontSize: size * 1.3,
             fontFamily: FONTS.nType82Headline
@@ -48,7 +47,7 @@ export function MarkdownInput({ isEditing = false, size = 13, ...props }) {
             color: background,
             backgroundColor: primary
         },
-    }), [size, colors])
+    }
 
     const inputPros = {
         readOnly: !isEditing,

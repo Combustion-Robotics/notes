@@ -15,7 +15,7 @@ export default function App() {
 
     const {
         filter, onFilter,
-        pinned, updatePinned
+        pinned, togglePin
     } = useUtils()
 
     const {
@@ -36,14 +36,8 @@ export default function App() {
     }
 
     const onPin = (id) => {
-        if (pinned.has(id)) {
-            pinned.delete(id)
-        } else {
-            pinned.add(id)
-            onCloseDelete()
-        }
-
-        updatePinned(new Set(pinned))
+        if (!pinned.has(id)) onCloseDelete()
+        togglePin(id)
     }
 
     const onDelete = (note, isLocked) => {
