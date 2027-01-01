@@ -1,3 +1,5 @@
+import { randomUUID } from 'expo-crypto'
+import { DEFAULT_LIST } from '@/constants'
 import { getFormattedDate } from './formatted-date'
 
 export const getNotesAsJson = (notes) => {
@@ -38,6 +40,64 @@ export const getNotesAsString = (notes, lan) => {
             + `[updatedAt]: ${getFormattedDate(item.updatedAt, lan)}\n`
         )
     }).join('\n')
+}
+
+// Reads a file made by getNotesAsString. Returns null if it is not one.
+export const getNoteFromString = (text, lan) => {
+    const match = text.match(
+        /^\[title\]:\n([\s\S]*?)\n\n\[note\]:\n([\s\S]*)\n\n\[list\]:\n([\s\S]*)\n\n\[createdAt\]: (.*)\n\[updatedAt\]: (.*)\n$/
+    )
+    if (!match) return null
+
+    const [, title, note, list, createdAt, updatedAt] = match
+
+    return {
+        title,
+        note,
+        list: getListFromString(list),
+        createdAt: getTimestamp(createdAt, lan),
+        updatedAt: getTimestamp(updatedAt, lan)
+    }
+}
+
+const LIST_ITEMS = {
+    checklist: /^\[(✅|❎)\] (.*)$/,
+    numbered: /^\d+(\.) (.*)$/,
+    bulleted: /^(-) (.*)$/
+}
+
+const getListFromString = (text) => {
+    if (!text) return DEFAULT_LIST
+
+    const lines = text.split('\n')
+    const type = Object.keys(LIST_ITEMS).find((key) => LIST_ITEMS[key].test(lines[0])) || 'bulleted'
+
+    const items = lines.map((line) => {
+        const [, mark, value] = line.match(LIST_ITEMS[type]) || [null, '', line]
+        return { id: randomUUID(), value, status: mark === '✅' ? 'checked' : 'unchecked' }
+    })
+
+    return { type, items }
+}
+
+// Exported dates are text like "Feb 28, 2026, 3:04 PM", different in each language.
+// So try every month, AM and PM, until the date gives the same text. If none does, use now.
+const getTimestamp = (text, lan) => {
+    const numbers = (text.match(/\d+/g) || []).map(Number)
+    const [hour, minute] = numbers.slice(-2)
+    const year = numbers.find((number) => number > 31)
+    const days = numbers.slice(0, -2).filter((number) => number <= 31)
+
+    for (const day of days) {
+        for (let month = 0; month < 12; month++) {
+            for (const h of [hour, (hour + 12) % 24]) {
+                const time = new Date(year, month, day, h, minute).getTime()
+                if (getFormattedDate(time, lan) === text) return time
+            }
+        }
+    }
+
+    return Date.now()
 }
 
 export const validateJson = (file) => {

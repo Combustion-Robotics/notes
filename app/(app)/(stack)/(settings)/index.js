@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next'
 import { Scroll, Section } from '@/components'
 import { Languages } from '@/screens/modals'
 import { AppVersionCard, Option } from '@/screens'
-import { useBottomSheet } from '@/hooks'
+import { useBottomSheet, useFiles } from '@/hooks'
 import { ArrowForward, OpenInNew } from '@/icons'
 import { LINKS, ROUTES } from '@/constants'
 
 export default function Settings() {
     const { t } = useTranslation()
     const { colors } = useTheme()
+    const { importFiles } = useFiles()
 
     const {
         ref: languagesBottomRef,
@@ -41,6 +42,12 @@ export default function Settings() {
                     title={t('settings.theme')}
                     rightContent={<ArrowForward {...iconProps} />}
                     onPress={() => router.push(ROUTES.THEME)}
+                />
+                <Option
+                    title={t('settings.import')}
+                    description={t('settings.folder')}
+                    rightContent={<ArrowForward {...iconProps} />}
+                    onPress={importFiles}
                     isLast={true}
                 />
             </Section>

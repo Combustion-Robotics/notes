@@ -1,8 +1,8 @@
 export default {
-  name: 'Notes',
+  name: 'Notes Fast',
   slug: 'notes',
-  scheme: 'notes',
-  version: '1.5.2',
+  scheme: 'notes-fast',
+  version: '1.6.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
@@ -13,8 +13,8 @@ export default {
       backgroundColor: '#ffffff'
     },
     edgeToEdgeEnabled: true,
-    package: 'com.monospace.notes',
-    versionCode: 15
+    package: 'com.combustionrobotics.notes',
+    versionCode: 16
   },
   plugins: [
     'expo-router',
