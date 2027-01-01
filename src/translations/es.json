@@ -43,6 +43,8 @@
 	"settings": {
 		"general": "General",
 		"language": "Idioma",
+		"import": "Importar notas",
+		"folder": "Elige la carpeta con tus notas exportadas.",
 		"theme": "Tema de color",
 		"github": "Repositorio de GitHub",
 		"features": "Reporta problemas, contribuye o solicita nuevas funciones.",
@@ -79,13 +81,15 @@
 		"update": "Actualizar",
 		"enter": "Entrar",
 		"pin": "Fijar",
-		"export": "Exportar"
+		"export": "Exportar",
+		"import": "Importar"
 	},
 	"message": {
 		"loading": "Cargando...",
 		"notes": {
 			"empty": "Todavía no tienes notas",
-			"exported": "Archivo exportado exitosamente"
+			"exported": "Archivo exportado exitosamente",
+			"imported": "{{imported}} importadas. {{skipped}} ya estaban aquí. {{failed}} no se pudieron leer."
 		},
 		"categories": {
 			"empty": "Todavía no tienes categorías"

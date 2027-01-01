@@ -7,7 +7,7 @@ export function useNotes() {
 
     const saveNotes = (items) => {
         setNotes((prev) => [...items, ...prev])
-        storeNewNotes(items)
+        return storeNewNotes(items)
     }
 
     const saveNote = (note) => saveNotes([note])
