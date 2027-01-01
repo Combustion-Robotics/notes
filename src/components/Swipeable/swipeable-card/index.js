@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { StyleSheet } from 'react-native'
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { FadeInUp, SlideOutLeft } from 'react-native-reanimated'
+import { SlideOutLeft } from 'react-native-reanimated'
 import { AnimatedView } from '../../animated'
 import { DeleteAction } from '../actions'
 
@@ -16,8 +16,8 @@ export function SwipeableCard({ children, isOpen, onOpen, onDelete, ...props }) 
 
     return (
         <AnimatedView
-            entering={FadeInUp}
-            exiting={SlideOutLeft}
+            // Only the open card can be removed. The others just leave the screen on scroll.
+            exiting={isOpen ? SlideOutLeft : undefined}
             style={styles.container}
         >
             <Swipeable

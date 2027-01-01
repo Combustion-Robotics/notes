@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -12,8 +11,8 @@ export function NoteAction() {
     const { slug } = useLocalSearchParams()
 
     const { exportFile } = useFiles()
-    const { pinned, updatePinned } = useUtils()
-    const [isPinned, setIsPinned] = useState(pinned.has(slug))
+    const { pinned, togglePin } = useUtils()
+    const isPinned = pinned.has(slug)
 
     const { addItem } = useTrash()
     const {
@@ -22,17 +21,6 @@ export function NoteAction() {
     } = useNotes()
 
     const goToHome = () => router.back()
-
-    const toggleKeep = () => {
-        if (pinned.has(slug)) {
-            pinned.delete(slug)
-        } else {
-            pinned.add(slug)
-        }
-
-        setIsPinned(pinned.has(slug))
-        updatePinned(new Set(pinned))
-    }
 
     const onDelete = () => {
         const id = paramId || slug
@@ -64,7 +52,7 @@ export function NoteAction() {
             <Tooltip title={t('button.pin')}>
                 <Appbar.Action
                     animated={false}
-                    onPress={toggleKeep}
+                    onPress={() => togglePin(slug)}
                     icon={() => (
                         isPinned
                             ? <KeepFilled {...iconProps} />

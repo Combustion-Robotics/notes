@@ -1,11 +1,10 @@
 import { createContext, useState } from 'react'
-import { DEFAULT_SORT } from '@/constants'
 
 export const UtilsContext = createContext()
 
-export function UtilsProvider({ children }) {
-    const [pinned, setPinned] = useState(new Set())
-    const [sort, setSort] = useState(DEFAULT_SORT)
+export function UtilsProvider({ initialData, children }) {
+    const [pinned, setPinned] = useState(initialData.pinned)
+    const [sort, setSort] = useState(initialData.sort)
     const [filter, setFilter] = useState(new Set())
 
     return (

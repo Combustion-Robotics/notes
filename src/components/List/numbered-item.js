@@ -1,7 +1,8 @@
+import { memo } from 'react'
 import { ListContainer } from './list-container'
 import { Typography } from '../typography'
 
-export function NumberedItem({ index, item, onDrag, onChange, onDelete, isActive }) {
+export const NumberedItem = memo(({ index, item, onDrag, onChange, onDelete, isActive }) => {
     return (
         <ListContainer
             item={item}
@@ -13,4 +14,4 @@ export function NumberedItem({ index, item, onDrag, onChange, onDelete, isActive
             <Typography>{index}.</Typography>
         </ListContainer>
     )
-}
+})

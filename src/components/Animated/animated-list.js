@@ -2,13 +2,14 @@ import { StyleSheet, View } from 'react-native'
 import Animated, { LinearTransition } from 'react-native-reanimated'
 import { Typography } from '../typography'
 
-export function AnimatedList({ emptyLabel, gap = 16, ...props }) {
+export function AnimatedList({ emptyLabel, gap = 16, paddingTop = 0, ...props }) {
     return (
         <Animated.FlatList
             style={styles.base}
-            contentContainerStyle={{ ...styles.list, gap }}
+            contentContainerStyle={{ ...styles.list, gap, paddingTop }}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
+            windowSize={7}
             itemLayoutAnimation={LinearTransition}
             ListEmptyComponent={() => (
                 <View style={styles.empty}>

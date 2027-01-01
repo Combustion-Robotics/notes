@@ -55,7 +55,7 @@ export default function Note() {
             setFirstRender(false)
             setParamId(id)
             setId(id)
-        }, [])
+        }, [setParamId])
     )
 
     useEffect(() => {

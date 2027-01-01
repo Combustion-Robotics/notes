@@ -1,12 +1,11 @@
 import { createContext, useState } from 'react'
-import { DEFAULT_CATEGORIES } from '@/constants'
 
 export const NoteContext = createContext()
 
-export function NoteProvider({ children }) {
-    const [notes, setNotes] = useState([])
-    const [categories, setCategories] = useState(DEFAULT_CATEGORIES)
-    const [trash, setTrash] = useState(new Set())
+export function NoteProvider({ initialData, children }) {
+    const [notes, setNotes] = useState(initialData.notes)
+    const [categories, setCategories] = useState(initialData.categories)
+    const [trash, setTrash] = useState(initialData.trash)
     const [paramId, setParamId] = useState('')
 
     return (

@@ -20,6 +20,13 @@ export const useUtils = () => {
         )
     }
 
+    const togglePin = (id) => {
+        const newPinned = new Set(pinned)
+        if (!newPinned.delete(id)) newPinned.add(id)
+
+        updatePinned(newPinned)
+    }
+
     const updateSort = (sort) => {
         setSort(sort)
         setItem(
@@ -34,20 +41,17 @@ export const useUtils = () => {
             return
         }
 
-        if (filter.has(id)) {
-            filter.delete(id)
-        } else {
-            filter.add(id)
-        }
+        const newFilter = new Set(filter)
+        if (!newFilter.delete(id)) newFilter.add(id)
 
-        setFilter(new Set(filter))
+        setFilter(newFilter)
     }
 
     return {
         pinned,
         sort,
         filter,
-        updatePinned,
+        togglePin,
         updateSort,
         onFilter
     }

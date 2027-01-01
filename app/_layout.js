@@ -1,31 +1,35 @@
 import { useEffect, useState } from 'react'
-import { useColorScheme } from 'react-native'
 import { Slot } from 'expo-router'
-import { useLanguage, useStorage } from '@/hooks'
+import * as SplashScreen from 'expo-splash-screen'
+import { useLanguage } from '@/hooks'
 import { ThemeProvider } from '@/context'
-import { STORAGE_KEYS, THEMES } from '@/constants'
+import { loadAppData } from '@/utils'
 import Providers from './providers'
 
+SplashScreen.preventAutoHideAsync()
+const appData = loadAppData()
+
 export default function MainLayout() {
-    const colorScheme = useColorScheme()
     const { initLanguage } = useLanguage()
-    const { getItem } = useStorage()
-    const [initialTheme, setInitialTheme] = useState({})
+    const [initialData, setInitialData] = useState(null)
 
     useEffect(() => {
         (async () => {
-            const mode = await getItem(STORAGE_KEYS.THEME) || 'system'
-            const name = mode !== 'system' ? mode : colorScheme
-            const theme = THEMES[name]
-            setInitialTheme({ mode, name, theme })
-
-            await initLanguage()
+            const data = await appData
+            await initLanguage(data.language)
+            setInitialData(data)
         })()
     }, [])
 
+    useEffect(() => {
+        if (initialData) SplashScreen.hideAsync()
+    }, [initialData])
+
+    if (!initialData) return null
+
     return (
-        <ThemeProvider initialTheme={initialTheme}>
-            <Providers>
+        <ThemeProvider initialData={initialData}>
+            <Providers initialData={initialData}>
                 <Slot />
             </Providers>
         </ThemeProvider>

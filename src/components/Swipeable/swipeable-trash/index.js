@@ -1,13 +1,15 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native'
+import { memo } from 'react'
+import { Image } from 'expo-image'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useTheme } from 'react-native-paper'
 import { SwipeableCard } from '../swipeable-card'
 import { ListItemPreview } from '../preview/list-item-preview'
 import { Typography } from '../../typography'
-import { MarkdownInput } from '../../markdown'
+import { MarkdownPreview } from '../../markdown'
 import { RestoreAction } from '../actions/restore-action'
 import { getDimensions, getPreviewNote } from '@/utils'
 
-export function SwipeableTrash({ data, isOpen, onOpen, onDelete, onRestore }) {
+export const SwipeableTrash = memo(({ data, isOpen, onOpen, onDelete, onRestore }) => {
     const { colors } = useTheme()
 
     const { title, note, images, list } = data
@@ -22,7 +24,7 @@ export function SwipeableTrash({ data, isOpen, onOpen, onDelete, onRestore }) {
     return (
         <SwipeableCard
             isOpen={isOpen}
-            onOpen={onOpen}
+            onOpen={() => onOpen(data.id)}
             onDelete={() => onDelete(data)}
             renderLeftActions={() => <RestoreAction onPress={() => onRestore(data)} />}
         >
@@ -53,7 +55,7 @@ export function SwipeableTrash({ data, isOpen, onOpen, onDelete, onRestore }) {
                     </View>
 
                     {note && (
-                        <MarkdownInput readOnly value={preview} />
+                        <MarkdownPreview value={preview} />
                     )}
 
 
@@ -77,7 +79,7 @@ export function SwipeableTrash({ data, isOpen, onOpen, onDelete, onRestore }) {
                         {images.slice(0, 3).map((image, index) => (
                             <Image
                                 key={index}
-                                source={{ uri: image }}
+                                source={image}
                                 style={[styles.image, {
                                     width: width + '%',
                                     height: width + '%'
@@ -89,7 +91,7 @@ export function SwipeableTrash({ data, isOpen, onOpen, onDelete, onRestore }) {
             </Pressable>
         </SwipeableCard>
     )
-}
+})
 
 const styles = StyleSheet.create({
     container: {

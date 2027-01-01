@@ -1,5 +1,6 @@
 export const STORAGE_KEYS = {
-    NOTES: 'notes',
+    NOTES: 'notes', // old format: all notes in one value
+    NOTE_IDS: 'note-ids',
     TRASH: 'trash',
     CATEGORIES: 'categories',
     PINNED: 'pinned',

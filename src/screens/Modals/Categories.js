@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useState } from 'react'
+import { forwardRef, useState } from 'react'
 import { randomUUID } from 'expo-crypto'
 import { StyleSheet, View } from 'react-native'
 import { useTheme } from 'react-native-paper'
@@ -35,14 +35,14 @@ export const Categories = forwardRef(({ categories, setCategories, onClose }, re
         }
     }
 
-    const renderItems = useCallback(({ id, name }) => (
+    const renderItems = ({ id, name }) => (
         <CategoryOption
             key={id}
             category={name}
             onPress={() => onCategories(id)}
             isSelected={categories.includes(id)}
         />
-    ), [categories])
+    )
 
     return (
         <ModalSheet
