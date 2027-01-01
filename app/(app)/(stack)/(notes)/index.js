@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { randomUUID } from 'expo-crypto'
 import { useFocusEffect } from 'expo-router'
 import { Wrapper } from '@/components/layout'
@@ -11,9 +11,10 @@ import { getDate } from '@/utils'
 import { DEFAULT_LIST, DEFAULT_NOTE_CATEGORIES } from '@/constants'
 
 export default function Note() {
-    const { saveNote, updateNote, setParamId } = useNotes()
+    const { saveNote, updateNote, paramId, setParamId } = useNotes()
     const { filter } = useUtils()
 
+    const pendingSave = useRef(null)
     const [isSaved, setIsSaved] = useState(false)
     const [firstRender, setFirstRender] = useState(true)
 
@@ -61,7 +62,10 @@ export default function Note() {
     useEffect(() => {
         if (firstRender) return
 
-        const timer = setTimeout(() => {
+        const save = () => {
+            if (!pendingSave.current) return
+            pendingSave.current = null
+
             const newData = {
                 id,
                 title: title.trim(),
@@ -90,7 +94,10 @@ export default function Note() {
                     updatedAt: getDate()
                 })
             }
-        }, 500)
+        }
+
+        pendingSave.current = save
+        const timer = setTimeout(save, 500)
 
         return () => clearTimeout(timer)
     }, [
@@ -102,6 +109,14 @@ export default function Note() {
         password,
         biometrics
     ])
+
+    // Deleting the note clears paramId, so there is nothing left to save
+    useEffect(() => {
+        if (id && !paramId) pendingSave.current = null
+    }, [id, paramId])
+
+    // Save the last edit when leaving before the timer ends
+    useEffect(() => () => pendingSave.current?.(), [])
 
     return (
         <>

@@ -23,7 +23,7 @@ export function NoteAction() {
     const goToHome = () => router.back()
 
     const onDelete = () => {
-        const id = paramId || slug
+        const id = slug || paramId
         const note = getNote(id)
 
         if (Object.keys(note).length > 0) {
